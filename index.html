@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi du programme - Poissy</title>
+<style>
+  :root{
+    --p1:#7B3F9E; --p2:#2E7D46; --p3:#B8912E;
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2024; --muted:#6b7280; --line:#e6e8eb;
+    --shadow:0 1px 2px rgba(0,0,0,.06),0 4px 14px rgba(0,0,0,.05);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#14161a; --card:#1e2127; --ink:#e8eaed; --muted:#9aa1ab; --line:#2b2f37;
+           --shadow:0 1px 2px rgba(0,0,0,.4); }
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+       background:var(--bg);color:var(--ink);line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 20px 60px}
+  header h1{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}
+  header p{margin:0;color:var(--muted);font-size:14px}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:24px 0 8px}
+  @media(max-width:760px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--shadow)}
+  .kpi .n{font-size:30px;font-weight:700;letter-spacing:-.02em}
+  .kpi .l{font-size:13px;color:var(--muted);margin-top:2px}
+  .kpi.p1{border-top:3px solid var(--p1)} .kpi.p2{border-top:3px solid var(--p2)} .kpi.p3{border-top:3px solid var(--p3)}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:22px 0 10px}
+  .bar input[type=search]{flex:1;min-width:200px;padding:10px 12px;border:1px solid var(--line);
+       border-radius:10px;background:var(--card);color:var(--ink);font-size:14px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;
+        padding:6px 13px;font-size:13px;cursor:pointer;user-select:none;transition:.15s}
+  .chip:hover{border-color:var(--muted)}
+  .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .chip.p1.on{background:var(--p1);border-color:var(--p1);color:#fff}
+  .chip.p2.on{background:var(--p2);border-color:var(--p2);color:#fff}
+  .chip.p3.on{background:var(--p3);border-color:var(--p3);color:#fff}
+  .theme-block{margin-top:26px}
+  .theme-h{display:flex;align-items:center;gap:10px;margin:0 0 12px;font-size:15px;font-weight:700}
+  .dot{width:10px;height:10px;border-radius:50%}
+  .theme-h .cnt{color:var(--muted);font-weight:500;font-size:13px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 15px;
+        box-shadow:var(--shadow);border-left:4px solid var(--line);display:flex;flex-direction:column;gap:8px}
+  .card.p1{border-left-color:var(--p1)} .card.p2{border-left-color:var(--p2)} .card.p3{border-left-color:var(--p3)}
+  .card .t{font-weight:650;font-size:14.5px}
+  .card .d{font-size:13px;color:var(--muted)}
+  .card .meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:2px}
+  .pg{font-size:11.5px;color:var(--muted)}
+  .src{font-size:11.5px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}
+  .src b{color:var(--ink);font-weight:600}
+  .badge{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+  .s-q{background:#eceef1;color:#4b5563}
+  .s-l{background:#e0ecff;color:#1d4ed8}
+  .s-e{background:#fff2cc;color:#92660a}
+  .s-r{background:#dcfce7;color:#15803d}
+  .s-p{background:#f3e8ff;color:#7e22ce}
+  .s-a{background:#fde2e2;color:#b91c1c}
+  @media (prefers-color-scheme: dark){
+    .s-q{background:#31343b;color:#c3c8d0}.s-l{background:#1e3358;color:#9dc0ff}
+    .s-e{background:#4a3c14;color:#f2ce74}.s-r{background:#173d28;color:#86e0a6}
+    .s-p{background:#3a2450;color:#d8b4fe}.s-a{background:#4d1f1f;color:#f5a3a3}
+  }
+  .hint{font-size:12.5px;color:var(--muted);margin:6px 0 0}
+  .foot{margin-top:34px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+  .bilan{margin-top:34px}
+  .bilan h2{font-size:18px;margin:0 0 4px}
+  .bilan .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+  @media(max-width:760px){.bilan .grid3{grid-template-columns:1fr}}
+  .bcol{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;box-shadow:var(--shadow)}
+  .bcol h3{margin:0 0 8px;font-size:14px}
+  .bcol ul{margin:0;padding-left:16px} .bcol li{font-size:12.5px;color:var(--muted);margin-bottom:6px}
+  .empty{color:var(--muted);font-size:14px;padding:30px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Suivi du programme municipal &middot; Poissy</h1>
+    <p>108 engagements &middot; 3 piliers &middot; vue de pilotage et d'aide a la newsletter</p>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="bar">
+    <input type="search" id="q" placeholder="Rechercher un engagement, un mot-cle, un lieu...">
+  </div>
+  <div class="bar">
+    <div class="chips" id="pilChips"></div>
+  </div>
+  <div class="bar">
+    <div class="chips" id="statChips"></div>
+  </div>
+  <p class="hint">Astuce : clique sur un badge de statut pour le changer et voir les compteurs bouger en direct (utile en reunion). Ces changements ne sont pas sauvegardes : le fichier Excel reste la reference.</p>
+
+  <div id="list"></div>
+
+  <div class="bilan">
+    <h2>Bilan chiffre depuis 2022</h2>
+    <p class="hint" style="margin-top:2px">Realisations deja actees dans le programme, avec leur source. Matiere prete pour une rubrique bilan.</p>
+    <div class="grid3" id="bilan"></div>
+  </div>
+
+  <div class="foot" id="foot"></div>
+</div>
+
+<script>
+const DATA = {"meta": {"titre": "Programme municipal - Poissy", "source": "Programme de Sandrine Berno Dos Santos, Maire de Poissy", "note": "Statuts d'avancement non renseignes dans le programme : a qualifier par la Ville."}, "piliers": [{"id": "P1", "nom": "Une ville plus apaisee", "couleur": "#7B3F9E"}, {"id": "P2", "nom": "Une ville plus verte et plus belle", "couleur": "#2E7D46"}, {"id": "P3", "nom": "Une ville plus vivante", "couleur": "#C6A23A"}], "engagements": [{"id": 1, "pilier": "P1", "theme": "Securite", "titre": "Brigade anti-incivilites", "description": "Creer une brigade de police dediee a la lutte contre les incivilites du quotidien (depots sauvages, degradations).", "page": 7}, {"id": 2, "pilier": "P1", "theme": "Securite", "titre": "Police municipale modernisee (camera IA)", "description": "Amplifier la modernisation de la police municipale avec de nouvelles cameras integrant l'intelligence artificielle (anticipation des risques, detection des auteurs de depots sauvages, situations sensibles pres des ecoles).", "page": 7}, {"id": 3, "pilier": "P1", "theme": "Securite", "titre": "82 policiers municipaux d'ici 2030", "description": "Poursuivre le renforcement des effectifs de la police municipale pour atteindre 82 policiers et policiers municipaux d'ici 2030.", "page": 7}, {"id": 4, "pilier": "P1", "theme": "Securite", "titre": "+40% de videoprotection", "description": "Continuer le deploiement de la videoprotection avec une augmentation de 40% de cameras dans l'ensemble des quartiers, en concertation avec les habitants.", "page": 7}, {"id": 5, "pilier": "P1", "theme": "Securite", "titre": "Bornes d'appel d'urgence 24h/24", "description": "Deployer un reseau de bornes d'appel d'urgence sur la voie publique dans toute la ville, reliees au commissariat de police municipale, accessibles 24h/24.", "page": 7}, {"id": 6, "pilier": "P1", "theme": "Securite", "titre": "Brigade de proximite renforcee (ilotiers)", "description": "Amplifier le travail de la brigade de proximite : presence reguliere dans tous les quartiers, policiers municipaux ilotiers referents affectes a un meme secteur.", "page": 7}, {"id": 7, "pilier": "P1", "theme": "Securite", "titre": "Police aux abords des ecoles", "description": "Renforcer la presence de la police municipale aux abords des ecoles, colleges et lycees (prevention du harcelement scolaire, securisation des entrees et sorties).", "page": 7}, {"id": 8, "pilier": "P1", "theme": "Securite", "titre": "Brigade Tranquillite Gare", "description": "Creer la Brigade Tranquillite Gare, equipe pluridisciplinaire presente 7j/7 aux abords de la gare et des quais de Seine, notamment en soiree et aux periodes de forte affluence.", "page": 7}, {"id": 9, "pilier": "P1", "theme": "Securite", "titre": "Police dans les transports", "description": "Perenniser la presence de la police municipale dans les transports de la ville, au plus pres des habitants, dans les bus et le futur tramway.", "page": 7}, {"id": 10, "pilier": "P1", "theme": "Securite", "titre": "Reseau de commerces vigilants", "description": "Creer un reseau de commerces vigilants, directement connectes a la police municipale, pour renforcer la prevention et la reactivite.", "page": 7}, {"id": 11, "pilier": "P1", "theme": "Securite", "titre": "Reamenagement de l'espace public", "description": "Poursuivre le reamenagement de l'espace public afin de limiter les recoins propices aux regroupements nuisibles.", "page": 7}, {"id": 12, "pilier": "P1", "theme": "Proprete", "titre": "Brigade Urgence Proprete", "description": "Transformer la Brigade Verte (creee en 2024) en Brigade Urgence Proprete, en renforcant ses effectifs, ses moyens materiels et ses amplitudes horaires.", "page": 8}, {"id": 13, "pilier": "P1", "theme": "Proprete", "titre": "Nouvelles missions de proprete", "description": "Elargir le champ d'intervention de la Brigade Urgence Proprete : lutte contre les tags, nettoyage renforce de la voie publique et des abords d'ecoles, interventions ciblees dans les espaces verts, suppression des affichages sauvages.", "page": 8}, {"id": 14, "pilier": "P1", "theme": "Proprete", "titre": "Corbeilles intelligentes", "description": "Deployer des corbeilles intelligentes, closes et compartimentees pour le tri des dechets, notamment dans les parcs (capteurs de remplissage pour optimiser les tournees).", "page": 8}, {"id": 15, "pilier": "P1", "theme": "Proprete", "titre": "Service Allo Mairie", "description": "Creer le service Allo Mairie, numero de telephone gratuit et unique pour signaler les dysfonctionnements (proprete, voirie, mobilier urbain, parcs, jardins, aires de jeux), avec une premiere reponse sous 24h et un suivi des interventions.", "page": 8}, {"id": 16, "pilier": "P1", "theme": "Proprete", "titre": "Application mobile de signalement", "description": "Deployer une application mobile de signalement proprete, plus simple, intuitive et accessible.", "page": 8}, {"id": 17, "pilier": "P1", "theme": "Proprete", "titre": "Enlevement des encombrants a la demande", "description": "Developper avec GPSEO le service d'enlevement des encombrants a la demande, avec un retrait a domicile accessible toute l'annee.", "page": 8}, {"id": 18, "pilier": "P1", "theme": "Proprete", "titre": "Diagnostics urbains de quartier", "description": "Mettre en place des diagnostics urbains dans tous les quartiers, avec des temps d'echanges sur le terrain associant habitants, bailleurs et services.", "page": 8}, {"id": 19, "pilier": "P1", "theme": "Proprete", "titre": "Operations coup de poing proprete", "description": "Sur la base des diagnostics, lancer des operations coup de poing proprete sur une journee, ciblees sur les secteurs identifies.", "page": 8}, {"id": 20, "pilier": "P1", "theme": "Proprete", "titre": "Conventions proprete avec les bailleurs", "description": "Signer avec les bailleurs sociaux des conventions proprete renforcees pour mieux coordonner les interventions.", "page": 8}, {"id": 21, "pilier": "P1", "theme": "Sante", "titre": "Maisons de sante pluridisciplinaires", "description": "Ouvrir des maisons de sante pluridisciplinaires reparties sur l'ensemble du territoire (locaux municipaux gratuits) pour lutter contre la desertification medicale.", "page": 9}, {"id": 22, "pilier": "P1", "theme": "Sante", "titre": "Maison de la Parentalite", "description": "Creer une Maison de la Parentalite, lieu d'ecoute, de soutien et de confiance pour les futurs parents et les parents de jeunes enfants.", "page": 9}, {"id": 23, "pilier": "P1", "theme": "Sante", "titre": "Guide annuel de la sante", "description": "Elaborer un guide annuel municipal de la sante recensant l'ensemble des services, professionnels, structures et dispositifs existants.", "page": 9}, {"id": 24, "pilier": "P1", "theme": "Sante", "titre": "Evolution de la Maison des Trois Arches", "description": "Faire evoluer la Maison des Trois Arches vers un lieu de solidarite et de soutien ouvert aux personnes touchees par la maladie (cancer, Alzheimer, Parkinson, diabete), les troubles de sante mentale, le handicap et les aidants.", "page": 9}, {"id": 25, "pilier": "P1", "theme": "Sante", "titre": "Prevention protoxyde d'azote et addictions", "description": "Sensibiliser les eleves aux dangers lies a l'usage du protoxyde d'azote et aux addictions.", "page": 9}, {"id": 26, "pilier": "P1", "theme": "Sante", "titre": "Agents formes au handicap", "description": "Former l'ensemble des agents municipaux et policiers municipaux aux enjeux de l'accessibilite et de l'accueil des personnes en situation de handicap.", "page": 9}, {"id": 27, "pilier": "P1", "theme": "Sante", "titre": "Accueil en langue des signes (LSF)", "description": "Proposer une demi-journee par semaine d'accueil en langue des signes francaise (LSF) en mairie, avec un agent forme.", "page": 9}, {"id": 28, "pilier": "P1", "theme": "Aines", "titre": "Nouvelle Maison Bleue", "description": "Faire evoluer la Maison Bleue (creee en 2015) en Nouvelle Maison Bleue : salon, cuisine ouverte, salle de jeux et de projection, espaces de loisirs creatifs, programmation quotidienne.", "page": 10}, {"id": 29, "pilier": "P1", "theme": "Aines", "titre": "Voitures bleues (transport a la demande)", "description": "Creer un reseau de voitures bleues, service de transport a la demande gratuit pour les seniors et personnes en situation de handicap, 7j/7, sur reservation telephonique.", "page": 10}, {"id": 30, "pilier": "P1", "theme": "Aines", "titre": "Presence Maison Bleue dans les quartiers", "description": "Assurer une presence de la Nouvelle Maison Bleue au plus pres des seniors via des permanences dans les futures mairies de quartier et maisons de quartier.", "page": 10}, {"id": 31, "pilier": "P1", "theme": "Aines", "titre": "Guinguettes bleues", "description": "Creer des guinguettes bleues dediees aux seniors, moments festifs reguliers pour se retrouver et renforcer le lien social.", "page": 10}, {"id": 32, "pilier": "P1", "theme": "Services au quotidien", "titre": "Deux mairies de quartier", "description": "Ouvrir deux mairies de quartier, en complement de l'Hotel de Ville, pour les demarches administratives, l'etat civil, les services seniors et la vie scolaire.", "page": 11}, {"id": 33, "pilier": "P1", "theme": "Services au quotidien", "titre": "Application mobile municipale", "description": "Creer une application mobile municipale : prise de rendez-vous, inscription cantine et centre de loisirs, suivi des demarches, consultation des places en creche.", "page": 11}, {"id": 34, "pilier": "P1", "theme": "Services au quotidien", "titre": "Maisons de Quartier lieux de vie", "description": "Faire evoluer les Maisons de Quartier en veritables lieux de vie intergenerationnels : soutien scolaire, France Services, ecrivain public, ateliers numeriques, ateliers cuisine, cours et activites culturelles.", "page": 11}, {"id": 35, "pilier": "P1", "theme": "Services au quotidien", "titre": "Maison de Quartier a La Bruyere", "description": "Construire une Maison de Quartier dans le quartier de La Bruyere, a la place de l'ancienne gare de la Grande Ceinture.", "page": 11}, {"id": 36, "pilier": "P2", "theme": "Mobilites", "titre": "Reseau d'axes verts", "description": "Creer un reseau d'axes verts avec vegetalisation renforcee, traversant la ville du centre-ville aux quartiers, a la foret et aux bords de Seine.", "page": 12}, {"id": 37, "pilier": "P2", "theme": "Mobilites", "titre": "Reamenagement du pole gare", "description": "Reamenager le pole gare de Poissy : reorganisation des deux gares routieres, modernisation du parc relais, stationnements velos securises, restructuration et vegetalisation des espaces publics.", "page": 12}, {"id": 38, "pilier": "P2", "theme": "Mobilites", "titre": "Voies cyclables continues et securisees", "description": "Deployer des voies cyclables continues, lisibles et securisees, integrees aux axes verts.", "page": 12}, {"id": 39, "pilier": "P2", "theme": "Mobilites", "titre": "Rue du General de Gaulle apaisee", "description": "Transformer la rue du General de Gaulle en espace apaise et partage, avec une circulation automobile plus calme et des espaces de detente favorisant la vie commercante.", "page": 13}, {"id": 40, "pilier": "P2", "theme": "Mobilites", "titre": "Elu delegue aux transports", "description": "Creer un poste d'elu delegue au suivi du reseau de bus et des RER A et E, interlocuteur direct de Keolis, la SNCF et Ile-de-France Mobilites.", "page": 13}, {"id": 41, "pilier": "P2", "theme": "Mobilites", "titre": "Vignette de stationnement resident", "description": "Creer la vignette de stationnement resident sur les zones de stationnement payant, avec un tarif mensuel pour riverains et commercants.", "page": 13}, {"id": 42, "pilier": "P2", "theme": "Mobilites", "titre": "Parkings velos securises", "description": "Deployer des parkings velos clos et securises dans tous les quartiers, a proximite des equipements, commerces et poles de transport.", "page": 13}, {"id": 43, "pilier": "P2", "theme": "Mobilites", "titre": "Renovation des parkings souterrains", "description": "Renover les parkings souterrains de la gare et de la place de la Republique, sans augmentation des tarifs.", "page": 13}, {"id": 44, "pilier": "P2", "theme": "Mobilites", "titre": "Places de stationnement complementaires", "description": "Creer des places de stationnement complementaires dans les secteurs qui en manquent : Maurice Clerc, La Coudraie, Saint-Exupery, Rouget-de-Lisle.", "page": 13}, {"id": 45, "pilier": "P2", "theme": "Nature", "titre": "Reamenagement des bords de Seine", "description": "Reamenager les bords de Seine : berges accessibles et vegetalisees, guinguette, plage l'ete, aires de jeux, espaces de detente et de promenade.", "page": 15}, {"id": 46, "pilier": "P2", "theme": "Nature", "titre": "Portes d'acces vers la foret", "description": "Ouvrir la ville vers la foret en creant de veritables portes d'acces securisees depuis les differents quartiers.", "page": 15}, {"id": 47, "pilier": "P2", "theme": "Nature", "titre": "Grand parc urbain en centre-ville", "description": "Creer un grand parc urbain en plein coeur de ville, reliant les Jardins Mediterraneens au Jardin de la Paix.", "page": 15}, {"id": 48, "pilier": "P2", "theme": "Nature", "titre": "Vegetalisation place de la Republique", "description": "Vegetaliser et reamenager la place de la Republique en un coeur vert et convivial.", "page": 15}, {"id": 49, "pilier": "P2", "theme": "Nature", "titre": "Promenade verte Grande Ceinture", "description": "Transformer les anciennes voies de la Grande Ceinture en une promenade verte accessible a tous.", "page": 16}, {"id": 50, "pilier": "P2", "theme": "Nature", "titre": "Reseau d'ilots de fraicheur (Places vertes)", "description": "Creer un reseau d'ilots de fraicheur dans tous les quartiers via le programme Places vertes (vegetalisation, ombrage, brumisateurs, aires de jeux, miroirs d'eau).", "page": 16}, {"id": 51, "pilier": "P2", "theme": "Nature", "titre": "Agriculture urbaine", "description": "Developper des projets d'agriculture urbaine (jardins partages et potagers de quartier) a Bethemont-La Bidonniere, en complement de Saint-Exupery, La Coudraie et du chemin du bord de l'eau.", "page": 16}, {"id": 52, "pilier": "P2", "theme": "Nature", "titre": "Cours d'ecole vegetalisees ouvertes", "description": "Poursuivre la vegetalisation des cours d'ecole et les ouvrir aux habitants le week-end.", "page": 16, "statut": "En cours", "source_suivi": "BP 2026, seance du 13/04/2026 : vegetalisation cours d'ecoles 113 424 EUR (subv. Etat 29 701 EUR). Reserve : ouverture week-end non prouvee. Valide le 26/07/2026.", "date_maj": "2026-04-13"}, {"id": 53, "pilier": "P2", "theme": "Nature", "titre": "Connexion parcs Meissonier et Villiers", "description": "Connecter les parcs Meissonier et de Villiers, aujourd'hui separes par un mur, en un parc continu integrant la mini-ferme.", "page": 16}, {"id": 54, "pilier": "P2", "theme": "Nature", "titre": "Renovation des grilles du parc Meissonier", "description": "Renover les grilles du parc Meissonier pour renforcer la securite et valoriser ce lieu emblematique.", "page": 16}, {"id": 55, "pilier": "P2", "theme": "Nature", "titre": "Reamenagement des entrees de ville", "description": "Reimaginer les entrees de ville pour renforcer leur attractivite et leur lisibilite (plus ouvertes, vegetalisees et qualitatives).", "page": 16}, {"id": 56, "pilier": "P2", "theme": "Nature", "titre": "Ferme pedagogique du parc de Villiers", "description": "Transformer la mini-ferme du parc de Villiers en veritable ferme pedagogique, avec un accueil et des horaires elargis.", "page": 16}, {"id": 57, "pilier": "P2", "theme": "Nature", "titre": "Reseau de fontaines", "description": "Installer un reseau de fontaines accessibles dans toute la ville, aux habitants comme aux animaux.", "page": 16}, {"id": 58, "pilier": "P2", "theme": "Urbanisme", "titre": "Arret des nouvelles constructions", "description": "Arreter toute nouvelle construction immobiliere, en dehors des projets deja engages, pour consolider l'existant et privilegier une urbanisation maitrisee, respectueuse de l'identite des quartiers.", "page": 17}, {"id": 59, "pilier": "P2", "theme": "Urbanisme", "titre": "Boulevards a vivre (Gambetta / Versailles)", "description": "Transformer le boulevard Gambetta et l'avenue de Versailles en boulevards a vivre avec l'arrivee du tram : espaces vegetalises, aires de jeux et lieux de detente.", "page": 17}, {"id": 60, "pilier": "P2", "theme": "Urbanisme", "titre": "Action Coeur de Ville", "description": "Donner une nouvelle impulsion au programme Action Coeur de Ville : renovation des immeubles, requalification des espaces publics, revalorisation du cadre urbain.", "page": 17}, {"id": 61, "pilier": "P2", "theme": "Urbanisme", "titre": "Residence intergenerationnelle Rouget-de-Lisle", "description": "Creer une residence intergenerationnelle au coeur du quartier Rouget-de-Lisle.", "page": 17}, {"id": 62, "pilier": "P2", "theme": "Urbanisme", "titre": "Evaluation climatique des projets urbains", "description": "Evaluer systematiquement l'impact climatique de chaque projet urbain (emissions de CO2, artificialisation des sols, deplacements). Aucun projet valide s'il n'est pas compatible avec les objectifs climatiques.", "page": 17}, {"id": 63, "pilier": "P2", "theme": "Ressources et energie", "titre": "Eclairage public intelligent", "description": "Deployer dans toute la ville un eclairage public intelligent avec detection de presence, reduisant la consommation d'energie et les nuisances lumineuses.", "page": 18}, {"id": 64, "pilier": "P2", "theme": "Ressources et energie", "titre": "Reseau de chaleur urbain", "description": "Developper un reseau de chaleur urbain valorisant la chaleur issue du centre de traitement des dechets Azalys.", "page": 18}, {"id": 65, "pilier": "P2", "theme": "Ressources et energie", "titre": "Centrale photovoltaique Forum Peugeot", "description": "Installer une centrale photovoltaique couvrant le parking du Forum Armand Peugeot pour produire une energie locale et renouvelable.", "page": 18}, {"id": 66, "pilier": "P2", "theme": "Ressources et energie", "titre": "Bricotheque municipale", "description": "Ouvrir une bricotheque municipale, lieu pratique et accessible pour emprunter des outils.", "page": 18}, {"id": 67, "pilier": "P2", "theme": "Ressources et energie", "titre": "Accompagnement renovation energetique", "description": "Accompagner les proprietaires dans la renovation de leurs biens : aides a identifier, aides financieres, amelioration du confort et reduction de la consommation d'energie.", "page": 18}, {"id": 68, "pilier": "P3", "theme": "Commerce", "titre": "Halle gourmande", "description": "Renover et transformer la halle du marche du centre-ville en veritable halle gourmande (marche, restauration, buvette, animations, ouverte tous les jours).", "page": 20}, {"id": 69, "pilier": "P3", "theme": "Commerce", "titre": "Stationnement gratuit le week-end", "description": "Mettre en place deux heures de stationnement gratuit le week-end en centre-ville.", "page": 20}, {"id": 70, "pilier": "P3", "theme": "Commerce", "titre": "Politique du commerce renforcee", "description": "Renforcer la politique du commerce de la Ville, issue des Etats Generaux du Commerce, en attirant de nouveaux commerces (equipement de la personne, decoration, concept stores).", "page": 20}, {"id": 71, "pilier": "P3", "theme": "Commerce", "titre": "Boutiques ephemeres", "description": "Developper des boutiques ephemeres en selectionnant des projets innovants et singuliers, pour tester une activite en conditions reelles.", "page": 20}, {"id": 72, "pilier": "P3", "theme": "Commerce", "titre": "Conciergerie numerique des commercants", "description": "Creer une conciergerie numerique pour les commercants (click and collect, site web, animation des reseaux sociaux).", "page": 20}, {"id": 73, "pilier": "P3", "theme": "Commerce", "titre": "Casiers de click and collect", "description": "Deployer des casiers de click and collect a disposition des commercants pour un service de retrait simple et securise hors horaires d'ouverture.", "page": 20}, {"id": 74, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Renovation du chateau de Villiers", "description": "Renover le chateau de Villiers pour preserver et valoriser ce patrimoine, en le rendant pleinement accessible (lieux de vie, promenade, rencontres).", "page": 21}, {"id": 75, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Theatre Blanche de Castille (scene ouverte)", "description": "Transformer le theatre Blanche de Castille en scene ouverte dediee aux troupes de theatre locales, humoristes et artistes emergents.", "page": 21}, {"id": 76, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Musee de l'Architecture Moderne", "description": "Construire le Musee de l'Architecture Moderne a proximite de la Villa Savoye, en lien avec le Centre des Monuments Nationaux.", "page": 21}, {"id": 77, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Renovation de la Collegiale", "description": "Poursuivre la renovation de la Collegiale, engagee en 2024, tout en reamenageant le parvis.", "page": 21, "statut": "En cours", "source_suivi": "BP 2026, seance du 13/04/2026 : AP 2401, 800 000 EUR de credits 2026, subv. DRAC 400 000 EUR + Region 66 647 EUR, emprunt 8,5 M EUR prevu. Valide le 26/07/2026.", "date_maj": "2026-04-13"}, {"id": 78, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "La Grange en residence d'artistes", "description": "Transformer la Grange en residence d'artistes, lieu d'exposition et de residence favorisant l'acces a la creation contemporaine.", "page": 21}, {"id": 79, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Evolution du Forum Armand Peugeot", "description": "Faire evoluer le Forum Armand Peugeot pour le rendre plus fonctionnel et mieux adapte a l'accueil, avec une programmation plus diverse et accessible.", "page": 21}, {"id": 80, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Studio d'enregistrement de la Source", "description": "Ouvrir le studio d'enregistrement de la Source aux artistes locaux pour soutenir la creation et l'emergence culturelle.", "page": 21}, {"id": 81, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Developpement du street art", "description": "Poursuivre et amplifier le developpement du street art urbain, initie en 2025, en partenariat avec des artistes locaux.", "page": 21}, {"id": 82, "pilier": "P3", "theme": "Culture et patrimoine", "titre": "Renovation du CDA", "description": "Renover le Centre de Diffusion Artistique (CDA) pour le rendre plus agreable, fonctionnel et mieux amenage.", "page": 21}, {"id": 83, "pilier": "P3", "theme": "Sport", "titre": "Pole sportif innovant au COSEC", "description": "Construire au COSEC un pole sportif innovant et accessible : 10 pistes de padel indoor, 2 espaces de pickleball, salle d'escalade de 600 m2, 4 terrains de football a 5 et 2 terrains de basket 3x3, en acces libre, sans cout pour la Ville grace a un partenariat prive.", "page": 22}, {"id": 84, "pilier": "P3", "theme": "Sport", "titre": "Renovation des infrastructures sportives", "description": "Engager un programme de renovation de l'ensemble des infrastructures sportives de la commune, avec une remise a niveau complete.", "page": 22}, {"id": 85, "pilier": "P3", "theme": "Sport", "titre": "Gymnase a Saint-Exupery", "description": "Construire un gymnase dans le quartier Saint-Exupery, accessible aux etablissements scolaires, associations et habitants.", "page": 22}, {"id": 86, "pilier": "P3", "theme": "Enfance", "titre": "Solution d'accueil pour chaque enfant", "description": "Garantir a chaque enfant une solution d'accueil en faisant de la petite enfance une priorite, pour mieux concilier vie familiale et vie professionnelle.", "page": 23}, {"id": 87, "pilier": "P3", "theme": "Enfance", "titre": "Toutes petites sections des 2 ans", "description": "Creer des toutes petites sections en maternelle des 2 ans pour favoriser la socialisation et l'egalite des chances.", "page": 23}, {"id": 88, "pilier": "P3", "theme": "Enfance", "titre": "Maisons d'assistantes maternelles", "description": "Ouvrir des maisons d'assistantes maternelles pour leur permettre de se rencontrer, d'echanger et de mutualiser leurs pratiques.", "page": 23}, {"id": 89, "pilier": "P3", "theme": "Enfance", "titre": "Nouveau college Rouget-de-Lisle", "description": "Construire un nouveau college au sein du quartier Rouget-de-Lisle, en lien avec le Departement des Yvelines.", "page": 23}, {"id": 90, "pilier": "P3", "theme": "Enfance", "titre": "Classes theatre et danse (CHAM)", "description": "Developper les classes theatre et danse, en complement des classes a horaires amenages musique (CHAM).", "page": 23}, {"id": 91, "pilier": "P3", "theme": "Enfance", "titre": "Ecole de la Seconde Chance", "description": "Creer une Ecole de la Seconde Chance pour accompagner les jeunes sortis du systeme scolaire sans qualification (remobilisation, formation, insertion).", "page": 23}, {"id": 92, "pilier": "P3", "theme": "Jeunesse", "titre": "La Source, guichet unique jeunesse", "description": "Transformer La Source en guichet unique de la jeunesse (information, accompagnement, orientation, engagement, loisirs).", "page": 24}, {"id": 93, "pilier": "P3", "theme": "Jeunesse", "titre": "Lieu des metiers de demain", "description": "Creer un lieu dedie a l'apprentissage et a la decouverte des metiers de demain, en lien avec les entreprises locales et les acteurs de la formation.", "page": 24}, {"id": 94, "pilier": "P3", "theme": "Jeunesse", "titre": "Stages d'observation en mairie", "description": "Ouvrir les portes de la mairie et des services municipaux aux stages d'observation de 3e et de 2de.", "page": 24}, {"id": 95, "pilier": "P3", "theme": "Jeunesse", "titre": "Reseau Connexion (stages et emplois)", "description": "Creer le reseau Connexion pour mettre en relation les demandeurs de stages ou d'emplois avec les entreprises, employeurs et acteurs du territoire.", "page": 24}, {"id": 96, "pilier": "P3", "theme": "Jeunesse", "titre": "Espace jeunesse a La Bruyere", "description": "Ouvrir un espace jeunesse au sein de la future maison de quartier de La Bruyere, en complement de ceux existants (La Coudraie, Beauregard, Saint-Exupery, Clos d'Arcy).", "page": 24}, {"id": 97, "pilier": "P3", "theme": "Jeunesse", "titre": "Passeport Civisme des jeunes", "description": "Creer le Passeport Civisme a destination des jeunes pour valoriser leur engagement (BAFA, permis de conduire, acces a des spectacles et evenements culturels).", "page": 24}, {"id": 98, "pilier": "P3", "theme": "Jeunesse", "titre": "Carte Jeune", "description": "Creer une Carte Jeune donnant acces a des tarifs preferentiels (associations, equipements, evenements, commerces, cinema), avec 30 euros offerts a l'inscription.", "page": 24}, {"id": 99, "pilier": "P3", "theme": "Vie festive", "titre": "Fete medievale de Poissy", "description": "Relancer la fete medievale de Poissy autour d'un grand week-end festif transformant le coeur de ville en cite medievale.", "page": 25}, {"id": 100, "pilier": "P3", "theme": "Vie festive", "titre": "Poissy Plage", "description": "Lancer Poissy Plage sur les berges de Seine, avec une plage gratuite ouverte tout l'ete (animations, guinguette, espaces de restauration).", "page": 25}, {"id": 101, "pilier": "P3", "theme": "Vie festive", "titre": "Village d'animations itinerant", "description": "Creer, durant les vacances scolaires, un village d'animations itinerant qui se deplace de quartier en quartier.", "page": 25}, {"id": 102, "pilier": "P3", "theme": "Vie festive", "titre": "Cinema en plein air itinerant", "description": "Creer un cinema en plein air itinerant pour proposer des projections dans l'ensemble des quartiers.", "page": 25}, {"id": 103, "pilier": "P3", "theme": "Vie festive", "titre": "Jumelage Poissy-Pirmasens", "description": "Redynamiser le jumelage entre Poissy et Pirmasens par une grande fete reunissant habitants, associations et entrepreneurs des deux villes.", "page": 25}, {"id": 104, "pilier": "P3", "theme": "Vie festive", "titre": "Guide mensuel des evenements", "description": "Elaborer un guide mensuel des evenements de la ville, integre au magazine municipal, pour mieux informer les habitants.", "page": 25}, {"id": 105, "pilier": "P3", "theme": "Vie associative", "titre": "Maison des Associations et du Benevolat", "description": "Ouvrir une Maison des Associations et du Benevolat boulevard Victor-Hugo, guichet unique pour s'informer, s'engager, creer une association et acceder aux subventions.", "page": 26}, {"id": 106, "pilier": "P3", "theme": "Vie associative", "titre": "Passeport Benevole", "description": "Creer le Passeport Benevole, dispositif de tarifs preferentiels chez les commercants, restaurateurs et partenaires locaux pour reconnaitre et valoriser l'engagement.", "page": 26}, {"id": 107, "pilier": "P3", "theme": "Vie associative", "titre": "Comites de quartier", "description": "Creer des comites de quartier associant habitants, commercants et representants de parents d'eleves pour co-construire des projets adaptes a chaque quartier.", "page": 26}, {"id": 108, "pilier": "P3", "theme": "Vie associative", "titre": "Budget participatif double", "description": "Doubler l'enveloppe du budget participatif, de 100 000 euros a 200 000 euros, pour donner plus de moyens aux habitants.", "page": 26, "statut": "En cours", "source_suivi": "Conseil du 29/06/2026, delib. n1 : projets de la 3e edition approuves et 4e edition (2026-2027) lancee. MONTANT A CONFIRMER : le doublement a 200 000 EUR n'est pas etabli par le compte rendu ; a rafraichir avec la delib. detaillee n1. Valide le 26/07/2026.", "date_maj": "2026-06-29"}], "bilan_2022": [{"pilier": "P1", "indicateur": "-24,6% de cambriolages", "source": "Programme, p.6 (source Ministere de l'Interieur 2025)"}, {"pilier": "P1", "indicateur": "-41% de vols avec violence", "source": "Programme, p.6 (source Ministere de l'Interieur 2025)"}, {"pilier": "P1", "indicateur": "+11 effectifs de police municipale (premiere brigade des Yvelines, 66 agents)", "source": "Programme, p.6"}, {"pilier": "P1", "indicateur": "104 cameras de videoprotection, dont 26 nouvelles depuis 2022", "source": "Programme, p.6"}, {"pilier": "P1", "indicateur": "2 controles quotidiens des poids lourds en transit en ville", "source": "Programme, p.6"}, {"pilier": "P1", "indicateur": "Creation d'une brigade VTT et d'une brigade canine", "source": "Programme, p.6"}, {"pilier": "P1", "indicateur": "Creation de la brigade verte et 5391 interventions proprete depuis sa creation", "source": "Programme, p.6"}, {"pilier": "P1", "indicateur": "Part communale des impots baissee de 29,30% a 28,96% en 2024", "source": "Programme, p.6"}, {"pilier": "P1", "indicateur": "Endettement de 341 euros par habitant (moyenne nationale : 845 euros)", "source": "Programme, p.6"}, {"pilier": "P2", "indicateur": "+33 places au classement des villes ou il fait bon vivre (80e en 2026)", "source": "Programme, p.14 (selon le JDD, classement 2026)"}, {"pilier": "P2", "indicateur": "Arret de la betonisation : aucun nouveau projet immobilier signe", "source": "Programme, p.14"}, {"pilier": "P2", "indicateur": "1 centrale photovoltaique en service (parking du complexe sportif Marcel Cerdan)", "source": "Programme, p.14"}, {"pilier": "P2", "indicateur": "Vegetalisation de 17 000 m2 de cours d'ecoles", "source": "Programme, p.14"}, {"pilier": "P2", "indicateur": "Lancement du permis de vegetaliser", "source": "Programme, p.14"}, {"pilier": "P2", "indicateur": "Creation d'un jardin mediterraneen en centre-ville", "source": "Programme, p.14"}, {"pilier": "P3", "indicateur": "90 nouveaux berceaux crees (liste d'attente en creche divisee par deux)", "source": "Programme, p.19"}, {"pilier": "P3", "indicateur": "+11% du montant global des subventions aux associations", "source": "Programme, p.19"}, {"pilier": "P3", "indicateur": "Budget participatif de 100 000 euros (192 projets deja proposes)", "source": "Programme, p.19"}, {"pilier": "P3", "indicateur": "Agrandissement des ecoles Robert Fournier et Victor Hugo, construction de l'ecole Lucie Aubrac", "source": "Programme, p.19"}, {"pilier": "P3", "indicateur": "Construction d'un nouveau conservatoire", "source": "Programme, p.19"}, {"pilier": "P3", "indicateur": "98% des cellules commerciales occupees (351 commercants)", "source": "Programme, p.19"}, {"pilier": "P3", "indicateur": "Maison du Tourisme transformee en Galerie d'Art et d'Histoire", "source": "Programme, p.19"}]};
+const PIL = {}; DATA.piliers.forEach(p=>PIL[p.id]=p);
+const PILCLASS = {P1:'p1',P2:'p2',P3:'p3'};
+const STATUTS = [
+  {k:'A qualifier', c:'s-q'}, {k:'A lancer', c:'s-l'}, {k:'En cours', c:'s-e'},
+  {k:'Realise', c:'s-r'}, {k:'En pause', c:'s-p'}, {k:'Abandonne', c:'s-a'}
+];
+const SC = {}; STATUTS.forEach(s=>SC[s.k]=s.c);
+// etat en memoire (non persistant)
+DATA.engagements.forEach(e=> e.statut = e.statut || 'A qualifier');
+
+let fPil = null;        // filtre pilier
+let fStat = null;       // filtre statut
+let query = '';
+
+const el = s => document.querySelector(s);
+
+function renderKpis(){
+  const box = el('#kpis');
+  const total = DATA.engagements.length;
+  const counts = {P1:0,P2:0,P3:0};
+  DATA.engagements.forEach(e=>counts[e.pilier]++);
+  box.innerHTML =
+    kpi('', total, 'engagements au total') +
+    kpi('p1', counts.P1, PIL.P1.nom) +
+    kpi('p2', counts.P2, PIL.P2.nom) +
+    kpi('p3', counts.P3, PIL.P3.nom);
+}
+function kpi(cls,n,l){ return `<div class="kpi ${cls}"><div class="n">${n}</div><div class="l">${l}</div></div>`; }
+
+function renderPilChips(){
+  const box = el('#pilChips');
+  let h = `<span class="chip ${fPil===null?'on':''}" data-pil="all">Tous les piliers</span>`;
+  DATA.piliers.forEach(p=>{
+    h += `<span class="chip ${PILCLASS[p.id]} ${fPil===p.id?'on':''}" data-pil="${p.id}">${p.nom}</span>`;
+  });
+  box.innerHTML = h;
+  box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    const v=c.dataset.pil; fPil = (v==='all')?null:v; renderPilChips(); renderList();
+  });
+}
+function renderStatChips(){
+  const box = el('#statChips');
+  const cnt = {}; STATUTS.forEach(s=>cnt[s.k]=0);
+  DATA.engagements.forEach(e=>cnt[e.statut]++);
+  let h = `<span class="chip ${fStat===null?'on':''}" data-stat="all">Tous statuts</span>`;
+  STATUTS.forEach(s=>{
+    h += `<span class="chip ${fStat===s.k?'on':''}" data-stat="${s.k}">${s.k} (${cnt[s.k]})</span>`;
+  });
+  box.innerHTML = h;
+  box.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{
+    const v=c.dataset.stat; fStat = (v==='all')?null:v; renderStatChips(); renderList();
+  });
+}
+
+function filtered(){
+  return DATA.engagements.filter(e=>{
+    if(fPil && e.pilier!==fPil) return false;
+    if(fStat && e.statut!==fStat) return false;
+    if(query){
+      const s=(e.titre+' '+e.description+' '+e.theme).toLowerCase();
+      if(!s.includes(query)) return false;
+    }
+    return true;
+  });
+}
+
+function renderList(){
+  renderStatChips();
+  const items = filtered();
+  const box = el('#list');
+  if(items.length===0){ box.innerHTML = `<div class="empty">Aucun engagement ne correspond.</div>`; return; }
+  // grouper par theme, en respectant l'ordre des piliers
+  const order = ['P1','P2','P3'];
+  const byTheme = {};
+  items.forEach(e=>{ (byTheme[e.pilier+'|'+e.theme] ??= []).push(e); });
+  const keys = Object.keys(byTheme).sort((a,b)=>{
+    const pa=order.indexOf(a.split('|')[0]), pb=order.indexOf(b.split('|')[0]);
+    return pa-pb || a.localeCompare(b);
+  });
+  let h='';
+  keys.forEach(k=>{
+    const [pil,theme]=k.split('|'); const arr=byTheme[k];
+    h += `<div class="theme-block">
+      <div class="theme-h"><span class="dot" style="background:${PIL[pil].couleur}"></span>
+      ${theme} <span class="cnt">&middot; ${PIL[pil].nom} &middot; ${arr.length}</span></div><div class="grid">`;
+    arr.forEach(e=>{
+      h += `<div class="card ${PILCLASS[pil]}">
+        <div class="t">${e.titre}</div>
+        <div class="d">${e.description}</div>
+        <div class="meta">
+          <span class="badge ${SC[e.statut]}" data-id="${e.id}">${e.statut}</span>
+          <span class="pg">p.${e.page}</span>
+        </div>
+        ${e.source_suivi ? `<div class="src"><b>Suivi :</b> ${e.source_suivi}</div>` : ''}
+        </div>`;
+    });
+    h += `</div></div>`;
+  });
+  box.innerHTML = h;
+  box.querySelectorAll('.badge').forEach(b=>b.onclick=()=>{
+    const e = DATA.engagements.find(x=>x.id==b.dataset.id);
+    const i = STATUTS.findIndex(s=>s.k===e.statut);
+    e.statut = STATUTS[(i+1)%STATUTS.length].k;
+    renderList();
+  });
+}
+
+function renderBilan(){
+  const box = el('#bilan');
+  let h='';
+  DATA.piliers.forEach(p=>{
+    const rows = DATA.bilan_2022.filter(b=>b.pilier===p.id);
+    h += `<div class="bcol"><h3 style="color:${p.couleur}">${p.nom}</h3><ul>`;
+    rows.forEach(r=> h += `<li>${r.indicateur}</li>`);
+    h += `</ul></div>`;
+  });
+  box.innerHTML = h;
+}
+
+el('#q').addEventListener('input', ev=>{ query = ev.target.value.trim().toLowerCase(); renderList(); });
+el('#foot').textContent = "Source : " + DATA.meta.source + ". " + DATA.meta.note +
+  " Les changements de statut faits ici sont temporaires (non sauvegardes).";
+
+renderKpis(); renderPilChips(); renderStatChips(); renderList(); renderBilan();
+</script>
+</body>
+</html>
